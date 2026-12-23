@@ -11,41 +11,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Build with Buildozer
+        uses: digreatbrian/buildozer-action@v2
         with:
-          python-version: '3.10'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools build-tools;33.0.2 platforms;android-33
-
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev build-essential libstdc++6
-
-      - name: Install Buildozer and Cython
-        run: |
-          pip install --upgrade pip
-          pip install cython==0.29.36
-          pip install git+https://github.com
-          
-      - name: Link Android SDK to Buildozer
-        run: |
-          mkdir -p ~/.buildozer/android/platform
-          ln -sfn "$ANDROID_HOME" ~/.buildozer/android/platform/android-sdk
-          SDK_MANAGER=$(find "$ANDROID_HOME" -name sdkmanager | head -n 1)
-          TOOLS_DIR=$(dirname $(dirname "$SDK_MANAGER"))
-          ln -sfn "$TOOLS_DIR" "$ANDROID_HOME/tools"
-
-      - name: Build APK with Buildozer
-        run: |
-          yes | buildozer android debug
+          command: buildozer android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: mi-juego-apk
           path: bin/*.apk
+          
